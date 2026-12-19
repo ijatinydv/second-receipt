@@ -2,6 +2,8 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeF
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { execFileSync } from 'node:child_process';
+import { platform } from 'node:os';
+
 import { readGate } from './gate.js';
 import { createTirionProvider, planInvestigation } from './agent.js';
 import { reproduce, review } from './crew.js';
@@ -9,6 +11,7 @@ import { draftRepair } from './repair.js';
 import { verifyRepair } from './verify.js';
 import { runWorkflow } from './workflow.js';
 
+const gitExecutable = platform() === 'win32' ? 'C:\\Program Files\\Git\\cmd\\git.exe' : '/usr/bin/git';
 const id = process.argv[2];
 if (!id || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,59}$/.test(id)) throw new Error('Usage: npm run night -- shift-id');
 const dir = join('runs', 'shifts', id);
@@ -44,8 +47,8 @@ async function execute(step: string) {
   const {sql} = load<{sql:string}>('repair');
   if (readFileSync(join(dir,'repair.sql'),'utf8').trim() !== sql) throw new Error('Repair changed');
   const checks = verifyRepair(sql, evidence.report.minimal);
-  const revision = execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
-  const clean = !execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim();
+  const revision = execFileSync(gitExecutable,['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+  const clean = !execFileSync(gitExecutable,['status','--porcelain'],{encoding:'utf8'}).trim();
   const gate = await readGate(revision);
   log('SonarQube',gate.status,revision.slice(0,10));
   const passed = clean && gate.status === 'OK' && checks.every(c => c.ok);
