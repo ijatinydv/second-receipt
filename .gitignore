@@ -1,0 +1,12 @@
+node_modules/
+.omega/
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+coverage/
+dist/
+*.tsbuildinfo
