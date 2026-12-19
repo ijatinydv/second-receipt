@@ -14,6 +14,16 @@ Run `npm run lab -- 42` with an unsigned 32-bit seed. The generator starts with 
 
 The lab also starts separate Node processes and interrupts a local receiver before and after SQLite commit. It checks the exit code, loss of the HTTP response and persisted rows, then starts a fresh receiver on the same database and retries. Expect zero rows before retry in the first case, one in the second, and one after each retry. This measures application recovery. It does not demonstrate Omega checkpoint recovery.
 
+## Run or resume a shift
+
+With Node 24, installed dependencies and a signed-in Tirion CLI, run `npm run night -- demo-01`. Use a fresh ID for each new experiment. The same ID resumes the previous shift. Run from the repository root. The model calls consume your configured quota.
+
+1. Omega runs an Investigator that selects a seed. The Reproducer submits synthetic HTTP deliveries, minimizes the mismatch and explains the observed rows.
+2. Headless Tirion drafts a SQLite migration in a temporary workspace. The worker accepts only one merchant-scoped unique index. The lab pairs it with the existing conflict-safe writer on fresh databases. A missing index must reproduce the duplicate. Four checks cover the minimized failure, reversed order, merchant isolation and immediate redelivery.
+3. The Reviewer receives the evidence and checks the public SonarQube Cloud analysis for the current Git revision. Failed checks, a dirty working tree or a stale or unavailable gate force a hold. Approval means the synthetic proposal is ready for human inspection. No production data, existing duplicate cleanup, pull request or automatic merge is involved. The repository's SonarQube result covers the baseline only. A finished shift retains its original verdict. Start a fresh ID after a new scan.
+
+For a recovery test, terminate the Node workflow after the Investigator completes while the Reproducer is working. Run the same command again. Check `runs/shifts/demo-01/events.jsonl` for the resume and one completion per step. Omega saves a checkpoint after each step. The harness also stores completed outputs and reuses a validated SQL file. Interrupted work may run again, including a model call interrupted before its output was saved. An exclusive SQLite lock prevents concurrent writers. Each step gets at most two attempts per invocation. Keep the local shift directory private and intact.
+
 ## Run the first Omega agent
 
 With Tirion installed and signed in, run `npm run investigator`. Omega runs an Investigator using the Tirion CLI as its model provider. A synthetic risk summary goes to the configured model and uses its quota. Only a validated seed and reason are accepted. The harness runs the local HTTP experiment and appends timestamped results to a new `runs/investigation-*.jsonl`. Inspect logs before sharing. This single investigation does not count as the six-hour run.
@@ -24,4 +34,4 @@ On Windows, install with `npm.cmd ci`, then use `npm.cmd test` or `npm.cmd run t
 
 After commit, a separate read-only observer compares all row values and multiplicities against an independent manifest containing exactly two literal records. It prints expected/actual counts and totals plus discrepancies; faulty replay exits 1 and correct replay exits 0. Tests cover A,A deduplication, repeated correct replay, same-ID refunds for two merchants, duplicate detection, and missing/wrong values.
 
-Tirion built the ledger, observer, replay, receiver, HTTP comparison, crash harness, trace reducer and Omega Investigator. Codex assisted with research, demo capture, orchestration, review, corrections, CLI wiring, integration tests, coverage and documentation. The remaining agents and durable workflow are in development.
+Tirion built the ledger, observer, replay, receiver, HTTP comparison, crash harness, trace reducer, three Omega agents, workflow and repair worker. Codex assisted with research, demo capture, integration, workflow corrections, CLI wiring, independent verification, tests, coverage and documentation.

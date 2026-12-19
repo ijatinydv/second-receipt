@@ -12,6 +12,7 @@
     "compare": "npm run build && node dist/src/compare.js",
     "lab": "npm run build && node dist/src/lab.js",
     "investigator": "npm run build && node dist/src/shift.js",
+    "night": "npm run build && node dist/src/night.js",
     "precoverage": "node -e \"require('node:fs').mkdirSync('coverage',{recursive:true})\"",
     "coverage": "npm run build && node --enable-source-maps --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test dist/test/*.test.js",
     "test": "npm run build && node --test dist/test/*.test.js",
