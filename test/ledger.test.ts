@@ -55,8 +55,8 @@ test('correct fixture deduplicates A,A and remains correct on repeated replay', 
 
 test('same refund ID is unique per merchant, not globally', () => withDb(path => {
   const rows: Refund[] = [
-    { refundId: 'shared-id', merchantId: 'merchant-A', amountCents: 900 },
-    { refundId: 'shared-id', merchantId: 'merchant-B', amountCents: 900 },
+    { refundId: 'shared-id', merchantId: 'merchant-A', orderId: 'order-1', amountCents: 900 },
+    { refundId: 'shared-id', merchantId: 'merchant-B', orderId: 'order-1', amountCents: 900 },
   ];
   const db = createLedger(path, true);
   applySequence(db, rows, applyMerchantScopedUnique);
@@ -66,8 +66,8 @@ test('same refund ID is unique per merchant, not globally', () => withDb(path =>
 }));
 
 test('observer detects missing and wrong values by complete row multiplicity', () => {
-  const wrong: Refund = { refundId: 'wrong', merchantId: 'merchant-A', amountCents: 2500 };
-  const expected: Refund[] = [{ refundId: 'refund-A', merchantId: 'merchant-A', amountCents: 2500 }];
+  const wrong: Refund = { refundId: 'wrong', merchantId: 'merchant-A', orderId: 'order-1', amountCents: 2500 };
+  const expected: Refund[] = [{ refundId: 'refund-A', merchantId: 'merchant-A', orderId: 'order-1', amountCents: 2500 }];
   const result = compareManifest([wrong], expected);
   assert.equal(result.ok, false);
   assert.equal(result.missing.length, 1);

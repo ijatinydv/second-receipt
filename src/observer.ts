@@ -3,12 +3,12 @@ import type { Refund } from './ledger.js';
 
 // Intentionally independent literal oracle: never constructed from deliveries.
 export const expectedManifest: readonly Refund[] = [
-  { refundId: 'refund-A', merchantId: 'merchant-A', amountCents: 2500 },
-  { refundId: 'refund-B', merchantId: 'merchant-A', amountCents: 2500 },
+  { refundId: 'refund-A', merchantId: 'merchant-A', orderId: 'order-1', amountCents: 2500 },
+  { refundId: 'refund-B', merchantId: 'merchant-A', orderId: 'order-1', amountCents: 2500 },
 ];
 
 function rowKey(row: Refund): string {
-  return JSON.stringify([row.refundId, row.merchantId, row.amountCents]);
+  return JSON.stringify([row.refundId, row.merchantId, row.orderId, row.amountCents]);
 }
 
 export function multiplicities(rows: readonly Refund[]): Map<string, number> {
@@ -23,10 +23,10 @@ export function multiplicities(rows: readonly Refund[]): Map<string, number> {
 export function rowsFromDatabase(path: string): Refund[] {
   const db = new DatabaseSync(path, { readOnly: true });
   try {
-    const rows = db.prepare('SELECT refund_id AS refundId, merchant_id AS merchantId, amount_cents AS amountCents FROM refunds ORDER BY row_id').all();
+    const rows = db.prepare('SELECT refund_id AS refundId, merchant_id AS merchantId, order_id AS orderId, amount_cents AS amountCents FROM refunds ORDER BY row_id').all();
     return rows.map(row => {
-      const value = row as { refundId: string; merchantId: string; amountCents: number };
-      return { refundId: value.refundId, merchantId: value.merchantId, amountCents: value.amountCents };
+      const value = row as { refundId: string; merchantId: string; orderId: string; amountCents: number };
+      return { refundId: value.refundId, merchantId: value.merchantId, orderId: value.orderId, amountCents: value.amountCents };
     });
   } finally {
     db.close();

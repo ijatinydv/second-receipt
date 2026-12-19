@@ -6,7 +6,7 @@ import { test, type TestContext } from 'node:test';
 import { startReceiver } from '../src/delivery.js';
 import { observeCommittedLedger, rowsFromDatabase } from '../src/observer.js';
 
-const a = { merchantId: 'merchant-A', refundId: 'refund-A', amountCents: 2500 };
+const a = { merchantId: 'merchant-A', refundId: 'refund-A', orderId: 'order-1', amountCents: 2500 };
 const b = { ...a, refundId: 'refund-B' };
 
 async function fixture(t: TestContext, mode: 'correct' | 'faulty') {
@@ -52,7 +52,8 @@ test('conflicting and malformed deliveries leave the original intact', async t =
   const { send, path } = await fixture(t, 'correct');
   assert.equal(await send(a), 200);
   assert.equal(await send({ ...a, amountCents: 999 }), 409);
-  for (const invalid of [null, {}, { ...b, amountCents: -1 }, { ...b, refundId: '' }]) {
+  assert.equal(await send({ ...a, orderId: 'order-2' }), 409);
+  for (const invalid of [null, {}, { ...b, amountCents: -1 }, { ...b, refundId: '' }, { ...b, orderId: '' }]) {
     assert.equal(await send(invalid), 400);
   }
   assert.deepEqual(rowsFromDatabase(path), [a]);

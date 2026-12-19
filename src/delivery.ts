@@ -28,14 +28,17 @@ async function readRefund(request: IncomingMessage): Promise<Refund> {
   const item = value as Record<string, unknown>;
   if (typeof item.refundId !== 'string' || item.refundId.length === 0 ||
       typeof item.merchantId !== 'string' || item.merchantId.length === 0 ||
+      typeof item.orderId !== 'string' || item.orderId.length === 0 ||
       typeof item.amountCents !== 'number' || !Number.isSafeInteger(item.amountCents) || item.amountCents <= 0 ||
-      Object.keys(item).some(key => !['refundId', 'merchantId', 'amountCents'].includes(key))) {
+      Object.keys(item).some(key => !['refundId', 'merchantId', 'orderId', 'amountCents'].includes(key))) {
     throw new TypeError('invalid refund');
   }
-  return { refundId: item.refundId, merchantId: item.merchantId, amountCents: item.amountCents };
+  return { refundId: item.refundId, merchantId: item.merchantId, orderId: item.orderId, amountCents: item.amountCents };
 }
 
-function handleRequest(request: IncomingMessage, response: ServerResponse, path: string, mode: 'faulty' | 'correct'): void {
+export type CrashPoint = 'before-commit' | 'after-commit';
+
+function handleRequest(request: IncomingMessage, response: ServerResponse, path: string, mode: 'faulty' | 'correct', crash?: (point: CrashPoint) => void): void {
   if (request.method !== 'POST' || request.url !== '/refund') {
     send(response, 404, 'not found');
     request.resume();
@@ -45,14 +48,16 @@ function handleRequest(request: IncomingMessage, response: ServerResponse, path:
     const db = createLedger(path, mode === 'correct');
     try {
       if (mode === 'correct') {
-        const existing = db.prepare('SELECT amount_cents FROM refunds WHERE merchant_id = ? AND refund_id = ? LIMIT 1')
-          .get(refund.merchantId, refund.refundId) as { amount_cents: number } | undefined;
-        if (existing && existing.amount_cents !== refund.amountCents) {
-          send(response, 409, 'refund ID already exists with a different amount');
+        const existing = db.prepare('SELECT amount_cents, order_id FROM refunds WHERE merchant_id = ? AND refund_id = ? LIMIT 1')
+          .get(refund.merchantId, refund.refundId) as { amount_cents: number; order_id: string } | undefined;
+        if (existing && (existing.amount_cents !== refund.amountCents || existing.order_id !== refund.orderId)) {
+          send(response, 409, 'refund ID already exists with different order or amount');
           return;
         }
       }
-      applySequence(db, [refund], mode === 'correct' ? applyMerchantScopedUnique : applyLatestIdOnly);
+      applySequence(db, [refund], mode === 'correct' ? applyMerchantScopedUnique : applyLatestIdOnly,
+        crash ? () => crash('before-commit') : undefined);
+      crash?.('after-commit');
       response.statusCode = 200;
       response.setHeader('content-type', 'application/json; charset=utf-8');
       response.end(JSON.stringify({ ok: true }));
@@ -66,8 +71,8 @@ function handleRequest(request: IncomingMessage, response: ServerResponse, path:
   });
 }
 
-export async function startReceiver(path: string, mode: 'faulty' | 'correct'): Promise<{ url: string; close: () => Promise<void> }> {
-  const server = createServer((request, response) => handleRequest(request, response, path, mode));
+export async function startReceiver(path: string, mode: 'faulty' | 'correct', crash?: (point: CrashPoint) => void): Promise<{ url: string; close: () => Promise<void> }> {
+  const server = createServer((request, response) => handleRequest(request, response, path, mode, crash));
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);
     server.listen(0, '127.0.0.1', () => {

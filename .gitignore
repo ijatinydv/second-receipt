@@ -1,4 +1,5 @@
 node_modules/
+runs/investigation-*.jsonl
 .omega/
 .env
 .env.*
