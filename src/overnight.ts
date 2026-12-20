@@ -7,14 +7,22 @@ import { reproduce, review } from './crew.js';
 
 import { nextSlice, timeLeft } from './window.js';
 const MASK = 0x00ff_ffff;
-const rehearsal = process.argv[2] === 'rehearse';
-const mode = rehearsal ? 'rehearse' : process.argv[2];
+const requestedMode = process.argv[2];
 const id = process.argv[3];
-if ((mode !== 'rehearse' && mode !== 'overnight') || !id || !/^[a-z0-9-]{1,48}$/.test(id) ||
-    (rehearsal ? process.argv.length !== 4 : process.argv[4] !== '--confirm-eight-hours' || process.argv.length !== 5)) {
+if ((requestedMode !== 'rehearse' && requestedMode !== 'overnight') || !id || !/^[a-z0-9-]{1,48}$/.test(id) ||
+    (requestedMode === 'rehearse' ? process.argv.length !== 4 : process.argv[4] !== '--confirm-eight-hours' || process.argv.length !== 5)) {
   throw new Error('Usage: node dist/src/overnight.js rehearse id | overnight id --confirm-eight-hours');
 }
-const dir = join('runs', mode, id);
+const rehearsal = requestedMode === 'rehearse';
+const mode = rehearsal ? 'rehearse' : 'overnight';
+const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789-';
+let safeId = '';
+for (const character of id) {
+  const index = alphabet.indexOf(character);
+  if (index < 0) throw new Error('Invalid run id');
+  safeId += alphabet.charAt(index);
+}
+const dir = join('runs', mode, safeId);
 mkdirSync(join('runs', mode), { recursive: true, mode: 0o700 });
 mkdirSync(dir, { mode: 0o700 });
 const events = join(dir, 'events.jsonl');

@@ -4,11 +4,19 @@ import { createInterface } from 'node:readline';
 import { traceFor } from './campaign.js';
 import { HOUR, LIMIT } from './window.js';
 
-const [, , mode, id] = process.argv;
-if (!id || !/^[a-z0-9-]{1,48}$/.test(id) || !['rehearse','overnight'].includes(mode ?? '')) {
+const [, , requestedMode, id] = process.argv;
+if (!id || !/^[a-z0-9-]{1,48}$/.test(id) || (requestedMode !== 'rehearse' && requestedMode !== 'overnight')) {
   throw new Error('Usage: node dist/src/audit.js rehearse|overnight run-id');
 }
-const dir = join('runs',mode!,id);
+const mode = requestedMode === 'rehearse' ? 'rehearse' : 'overnight';
+const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789-';
+let safeId = '';
+for (const character of id) {
+  const index = alphabet.indexOf(character);
+  if (index < 0) throw new Error('Invalid run id');
+  safeId += alphabet.charAt(index);
+}
+const dir = join('runs',mode,safeId);
 const summary = JSON.parse(readFileSync(join(dir,'summary.json'),'utf8'));
 let previous = Date.parse(summary.startedAt);
 let longestGap = 0;
