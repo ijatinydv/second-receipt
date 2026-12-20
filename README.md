@@ -24,6 +24,14 @@ With Node 24, installed dependencies and a signed-in Tirion CLI, run `npm run ni
 
 For a recovery test, terminate the Node workflow after the Investigator completes while the Reproducer is working. Run the same command again. Check `runs/shifts/demo-01/events.jsonl` for the resume and one completion per step. Omega saves a checkpoint after each step. The harness also stores completed outputs and reuses a validated SQL file. Interrupted work may run again, including a model call interrupted before its output was saved. An exclusive SQLite lock prevents concurrent writers. Each step gets at most two attempts per invocation. Keep the local shift directory private and intact.
 
+## Optional draft pull request
+
+Only a maintainer of this repository should run `npm run night -- shift-01 --draft`. This explicitly publishes a branch and a draft PR to `ijatinydv/second-receipt` using authenticated GitHub CLI. Use a clean checkout of current main and a lowercase shift ID. The default command remains local. No command merges a PR.
+
+The draft adds only `src/proposal.ts`. The synthetic candidate reads that module as validated data and replays the ledger before and after the migration. The four controls must pass. The workflow checks the official SonarQube app on the draft head and validates the base SHA. On a failed check with findings, Tirion gets one scoped revision request. A changed proposal must pass the controls again. If checks are pending, stale or unavailable, the draft remains on hold. Repeat the command with the same ID to reconcile publication and check again. See `pr-review.json` in the shift directory.
+
+Run `npm test` for offline verification, including a real child-process termination and restart using test callbacks. This test does not call a model or publish anything.
+
 ## Run the first Omega agent
 
 With Tirion installed and signed in, run `npm run investigator`. Omega runs an Investigator using the Tirion CLI as its model provider. A synthetic risk summary goes to the configured model and uses its quota. Only a validated seed and reason are accepted. The harness runs the local HTTP experiment and appends timestamped results to a new `runs/investigation-*.jsonl`. Inspect logs before sharing. This single investigation does not count as the six-hour run.

@@ -10,6 +10,7 @@ import { reproduce, review } from './crew.js';
 import { draftRepair } from './repair.js';
 import { verifyRepair } from './verify.js';
 import { runWorkflow } from './workflow.js';
+import { deliver } from './release.js';
 
 const gitExecutable = platform() === 'win32' ? 'C:\\Program Files\\Git\\cmd\\git.exe' : '/usr/bin/git';
 const id = process.argv[2];
@@ -86,4 +87,9 @@ try {
   await runWorkflow(dir, perform);
   const result = load<{decision:string}>('reviewer');
   log('Omega', 'finished', result.decision + ' | human review required');
+  if (process.argv[3] === '--draft') {
+    if (execFileSync(gitExecutable,['status','--porcelain'],{encoding:'utf8'}).trim()) throw new Error('Dirty working tree');
+    const base = execFileSync(gitExecutable,['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+    await deliver(dir,id,base,log);
+  }
 } finally { lock.close(); }
