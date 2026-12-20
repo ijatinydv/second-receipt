@@ -81,3 +81,16 @@ test('event details use an allowlist and redact arbitrary sensitive text', async
   ]);
   assert.equal(JSON.stringify(events).includes('secret-value'), false);
 });
+
+test('published logs are visible and a failed final event never counts as finished', async t => {
+  const f = await fixture(t);
+  for (const [folder,status] of [['public','finished'],['overnight','failed']] as const) {
+    await f.run(folder,status,{
+      'summary.json':{endedAt:'2025-01-01T00:01:00Z'},
+      'events.jsonl':JSON.stringify({at:'2025-01-01T00:01:00Z',step:'run',status})
+    });
+  }
+  const {runs}=await loadDashboard(f.root);
+  assert.equal(runs.find(r=>r.id==='finished')?.complete,true);
+  assert.equal(runs.find(r=>r.id==='failed')?.complete,false);
+});

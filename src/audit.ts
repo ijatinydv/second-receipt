@@ -48,6 +48,6 @@ for await (const line of createInterface({input:createReadStream(join(dir,'event
 if (!finished || !count || count !== summary.attempts || requests !== summary.totalRequests ||
     summary.mode !== mode || summary.id !== id || mismatches !== summary.mismatches) throw new Error('Incomplete or inconsistent run');
 const hours = (previous-Date.parse(summary.startedAt))/HOUR;
-console.log({id,mode,count,requests,mismatches,reviews,failures,longestGapMs:longestGap,hours,
-  sixHourSpan:mode === 'overnight' && hours >= 6 && summary.elapsedMs >= 6*HOUR});
-if (failures || !reviews || (mode === 'rehearse' ? count !== 6 : hours < 6)) process.exitCode = 1;
+console.log(JSON.stringify({id,mode,count,requests,mismatches,reviews,failures,longestGapMs:longestGap,hours,
+  sixHourSpan:mode === 'overnight' && hours >= 6 && summary.elapsedMs >= 6*HOUR}));
+if (failures || !reviews || (mode === 'rehearse' ? count !== 6 : hours < 6 || !(summary.elapsedMs >= 6*HOUR))) process.exitCode = 1;

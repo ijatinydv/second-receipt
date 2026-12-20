@@ -1,6 +1,16 @@
 # Second Receipt
 
-A small local synthetic, one-merchant refund ledger demonstrating idempotency failure and correction. It uses Node 24's built-in `node:sqlite`; no real payment data or external services are involved. Built with Tirion; the Omega packages are installed for the upcoming workflow milestone.
+**Two $25 refunds. Three HTTP 200 responses. A $75 ledger.**
+
+A late webhook retry can look successful even when it books a refund twice. Second Receipt checks committed SQLite rows against an independent expectation. Omega coordinates the Investigator, Reproducer and Reviewer. Tirion builds the project and drafts the repair. A human decides whether to merge.
+
+### Try it in three minutes
+
+1. Install Node 24 and run `npm ci` then `npm run compare`. Both receivers return success. Compare the committed totals.
+2. Run `npm run dashboard` and open [Second Receipt](http://127.0.0.1:4173). Choose `refund-replay-01`, play the retry, then open **Morning Receipt**. This is a recorded short shift. All refunds are synthetic.
+3. Inspect [draft PR #1](https://github.com/ijatinydv/second-receipt/pull/1), [SonarQube](https://sonarcloud.io/project/overview?id=ijatinydv_second-receipt) and [a Tirion fix for a Sonar finding](https://github.com/ijatinydv/second-receipt/commit/51757bc). Run `npm test` for the offline kill and resume test. The live version is under **Run or resume a shift**.
+
+No keys are needed for these local checks. See [.env.example](.env.example) for optional configuration. Live shifts require Tirion sign-in and send synthetic evidence to the configured model.
 
 ## Compare two HTTP receivers
 
@@ -66,3 +76,14 @@ Run `npm ci` with Node 24 and then `npm run dashboard`. Open [the local dashboar
 The server only reads evidence. It cannot start a campaign or merge a PR. When there are no local shifts it shows labeled examples from recorded synthetic shifts. For a separate campaign checkout, set `RECEIPT_EXTRA_ROOT` to its absolute path before starting the dashboard. Refresh to read new results. Rehearsals are separate from overnight evidence.
 
 Tirion implemented the evidence reader, receipt, replay and dashboard tests. Codex integrated the local server, designed the dashboard shell and pixel landscape, refined the receipt and verified the UI. Run `npm run check:web` and `npm test` to check the project.
+
+
+## Review campaign evidence
+
+The campaign compares a faulty receiver against a corrected control. The independent repair shift creates the draft. A campaign never publishes a PR.
+
+After building with `npm run build`, preview a completed rehearsal with `node scripts/export-evidence.mjs . trial-01 --preview-rehearsal`. This only prints a labeled preview.
+
+For a finished overnight run, use `node scripts/export-evidence.mjs ../tonight RUN_ID` from the dashboard checkout. Replace the path and ID with the actual campaign location and ID. The exporter checks the event format, recorded times, totals, audit and completed reviews. It writes the original log, summary and Morning Receipt once under `runs/public/RUN_ID/`. The dashboard reads published runs on a clean checkout.
+
+Inspect the full log, reviewer holds and gaps before sharing. A six-hour timestamp span alone cannot prove autonomy. If export fails, retain the originals and investigate the failure. Never substitute a rehearsal. The exporter cannot publish to GitHub.

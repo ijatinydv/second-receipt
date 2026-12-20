@@ -62,7 +62,7 @@ async function readLinesBounded(path: string): Promise<string[]> {
         const tailSize = Math.min(s.size - firstSize, cap / 2);
         const tail = Buffer.alloc(tailSize);
         await file.read(tail, 0, tailSize, s.size - tailSize);
-        text += '\n' + tail.toString('utf8');
+        text += (s.size > cap ? '\n' : '') + tail.toString('utf8');
       }
       return text.split(/\r?\n/).filter(Boolean).slice(-1000);
     } finally { await file.close(); }
@@ -74,7 +74,7 @@ function safeDetail(raw: Json): string {
     const value = num(raw[key]); if (value !== undefined) parts.push(`${key}=${value}`);
   }
   const decision = str(raw.decision);
-  if (decision && ['approve', 'reject', 'revise', 'pass', 'fail'].includes(decision.toLowerCase())) parts.push(decision.toLowerCase());
+  if (decision && ['approve', 'hold', 'reject', 'revise', 'pass', 'fail'].includes(decision.toLowerCase())) parts.push(decision.toLowerCase());
   const text = str(raw.detail);
   if (text && /^(?:attempt \d+|seed \d+|approve \| no merge|approve \| human review required|Tirion repair\.sql \| \d+\/\d+ checks passed)$/i.test(text)) parts.push(text);
   return parts.join('; ');
@@ -104,8 +104,9 @@ async function children(path: string): Promise<string[]> {
 
 export async function loadDashboard(root: string): Promise<{ runs: Run[] }> {
   const runs: Run[] = [];
-  for (const [folder, kind] of [['shifts', 'shift'], ['rehearse', 'rehearse'], ['overnight', 'overnight']] as const) {
+  for (const [folder, kind] of [['shifts', 'shift'], ['rehearse', 'rehearse'], ['public', 'overnight'], ['overnight', 'overnight']] as const) {
     for (const id of await children(join(root, 'runs', folder))) {
+      if (runs.some(r => r.id === id && r.kind === kind)) continue;
       const dir = join(root, 'runs', folder, id);
       const events = await loadEvents(dir);
       const summary = await readJson(join(dir, 'summary.json'));
@@ -113,7 +114,7 @@ export async function loadDashboard(root: string): Promise<{ runs: Run[] }> {
         const times = events.map(e => e.at);
         const start = str(summary?.startedAt) ?? times[0] ?? '';
         const end = str(summary?.endedAt) ?? times.at(-1) ?? '';
-        const run: Run = { id, kind, start, end, events, complete: Boolean(summary?.endedAt) || events.some(e => e.step === 'run' && e.status === 'finished') };
+        const run: Run = { id, kind, start, end, events, complete: events.some(e => e.step === 'run' && e.status === 'finished') || (kind === 'rehearse' && !events.length && Boolean(summary?.endedAt)) };
         const attempts = num(summary?.attempts); if (attempts !== undefined) run.cases = attempts;
         const totalRequests = num(summary?.totalRequests); if (totalRequests !== undefined) run.requests = totalRequests;
         const mismatches = num(summary?.mismatches); if (mismatches !== undefined) run.mismatches = mismatches;
