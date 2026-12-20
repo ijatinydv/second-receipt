@@ -19,7 +19,8 @@
     "precoverage": "node -e \"require('node:fs').mkdirSync('coverage',{recursive:true})\"",
     "coverage": "npm run build && node --enable-source-maps --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test dist/test/*.test.js",
     "test": "npm run build && node --test dist/test/*.test.js",
-    "replay": "npm run build && node dist/src/replay.js"
+    "replay": "npm run build && node dist/src/replay.js",
+    "build:pages": "npm run build && node scripts/build-pages.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "latest",

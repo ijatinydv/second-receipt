@@ -7,6 +7,9 @@ import { openReceipt } from './receipt.js';
 import { replayPanel } from './replay.js';
 import './main.css';
 
+declare const __PUBLIC_RECEIPT__: boolean | undefined;
+const publicBuild = typeof __PUBLIC_RECEIPT__ !== 'undefined' && __PUBLIC_RECEIPT__;
+
 const app=document.querySelector<HTMLElement>('#app')!;
 const repo='https://github.com/ijatinydv/second-receipt';
 const sonar='https://sonarcloud.io/project/overview?id=ijatinydv_second-receipt';
@@ -33,6 +36,7 @@ function duration(r:Run){
 const kind=(r:Run)=>({shift:'Repair shift',overnight:'Overnight',rehearse:'Rehearsal'})[r.kind];
 const key=(r:Run)=>r.kind+'/'+r.id;
 let runs:Run[]=[],active:Run,example=false,page=0;
+const pending=()=>publicBuild&&!runs.some(r=>r.kind==='overnight');
 const pick=(r:Run)=>{active=r;go(0)};
 function go(i:number){page=i;render();window.scrollTo(0,0)}
 function mark(){
@@ -58,10 +62,11 @@ function status(r:Run){
 function hero(r:Run){
   const canvas=document.createElement('canvas');canvas.setAttribute('aria-hidden','true');paint(canvas);
   const line=el('div','hero-line',status(r),el('span','date',icon(CalendarDays,14),time(r.start,true)));
+
   let message='Review the latest recorded activity for this run.';
   if(r.kind!=='shift' && r.complete)message=(r.cases??0).toLocaleString()+' cases tested. '+(r.failures? r.failures+' failures need review.':(r.mismatches??'—')+' extra or missing ledger rows.');
   if(r.kind==='shift'&&r.complete)message=!ok(r)?'The repair is on hold. Review the gate and checks.':r.pr?'One duplicate refund caught. One fix ready for review.':'Duplicate refund reproduced. Review the proposed fix.';
-  const actions=el('div','actions',btn('primary',()=>openReceipt(r),icon(ReceiptText,18),'Morning Receipt'));
+  const actions=el('div','actions',btn('primary',()=>openReceipt(r,pending()),icon(ReceiptText,18),'Morning Receipt'));
   if(r.pr)actions.append(link(repo+'/pull/'+r.pr,'secondary','Review PR #'+r.pr,icon(ArrowUpRight,16)));
   return el('section','hero',canvas,el('div','hero-content',line,el('h1','','Good morning, Jatin.'),el('p','',message),actions));
 }
@@ -127,6 +132,7 @@ function render(){
   if(page!==1)controls.append(picker());
   const refresh=btn('refresh',()=>void load(true),icon(RefreshCw,16));refresh.title='Refresh evidence';refresh.setAttribute('aria-label',refresh.title);
   controls.append(refresh);title.append(controls);main.append(title);
+  if(publicBuild&&active.kind==='shift')main.append(el('p','caption',pending()?'Recorded short shift · Overnight results pending':'Recorded short shift'));
   if(example&&active.kind==='shift')main.append(el('p','caption','Saved example · Recorded synthetic run'));
   main.append(page===0?overview(active):page===1?historyPanel():log(active));
   main.append(el('footer','foot',el('span','','Second Receipt  /  Synthetic refund lab'),el('span','','Built with Tirion · Powered by Omega')));
@@ -134,11 +140,14 @@ function render(){
 }
 async function load(refresh=false){
   try{
-    const data=await (await fetch('/api/runs')).json();
+    const data=publicBuild
+      ? {runs:await (await fetch('./runs.json')).json() as Run[],snapshot:false}
+      : await (await fetch('/api/runs')).json();
     runs=data.runs.sort((a:Run,b:Run)=>b.start.localeCompare(a.start)); example=data.snapshot;
     active=(refresh&&active&&runs.find(r=>key(r)===key(active)))||runs.find(r=>r.kind==='overnight')||runs.find(r=>r.pr)||runs[0]!;
     if(!active)throw new Error('No data');
     render();
+    if(publicBuild&&!refresh)openReceipt(active,pending());
     if(refresh){
       const notice=el('div','notice',icon(CircleCheck),'Evidence refreshed');
       notice.role='status';app.append(notice);setTimeout(()=>notice.remove(),2000);

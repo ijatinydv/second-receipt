@@ -53,7 +53,7 @@ const duration = (start: string, end: string): string => {
   return mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)}h ${mins % 60}m`;
 };
 
-export function openReceipt(run: Run): void {
+export function openReceipt(run: Run, pending = false): void {
   const dialog = document.createElement('dialog');
   dialog.className = 'sr-dialog';
   dialog.setAttribute('aria-label', 'Morning Receipt');
@@ -76,7 +76,7 @@ export function openReceipt(run: Run): void {
   action('Close', 'close', () => dialog.close());
   const paper = document.createElement('article');
   paper.className = 'sr-paper';
-  const kind = run.kind === 'overnight' ? 'Overnight campaign' : run.kind === 'rehearse' ? 'Rehearsal' : 'Shift';
+  const kind = run.kind === 'overnight' ? 'Overnight campaign' : run.kind === 'rehearse' ? 'Rehearsal' : 'Recorded short shift';
   const duplicate = run.expected !== undefined && run.actual !== undefined && run.actual > run.expected;
   const campaignLike = run.kind !== 'shift';
   const held = run.decision !== 'approve' || run.gate !== 'OK' || (run.pr && run.prGate !== 'OK') || !run.checks?.length || run.checks.includes(false);
@@ -97,10 +97,10 @@ export function openReceipt(run: Run): void {
     ? [run.cases??'—','cases,',run.requests??'—','requests,',run.mismatches??'—','discrepancies,',run.failures??'—','failures'].join(' ')
     : 'Synthetic ledger · expected '+money(run.expected)+' · observed '+money(run.actual)+' · after repair '+money(run.corrected), gates,next,run.pr && prUrl].filter(Boolean).join('\n');
 
-  text(paper, 'div', 'sr-brand', 'SECOND RECEIPT  /  OPERATIONS');
+  text(paper, 'div', 'sr-brand', pending ? 'SECOND RECEIPT  /  OVERNIGHT RESULTS PENDING' : 'SECOND RECEIPT  /  OPERATIONS');
   const mast = document.createElement('header');
   mast.className = 'sr-masthead';
-  text(mast, 'p', 'sr-kicker', 'SYNTHETIC LEDGER · '+date+' · NO LIVE PAYMENTS');
+  text(mast, 'p', 'sr-kicker', kind+' · '+date+' · SYNTHETIC LEDGER · NO LIVE PAYMENTS');
   text(mast, 'h1', 'sr-title', 'Morning Receipt');
   text(mast, 'p', 'sr-headline', headline);
   paper.append(mast);
