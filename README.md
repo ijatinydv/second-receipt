@@ -58,3 +58,11 @@ On Windows, install with `npm.cmd ci`, then use `npm.cmd test` or `npm.cmd run t
 After commit, a separate read-only observer compares all row values and multiplicities against an independent manifest containing exactly two literal records. It prints expected/actual counts and totals plus discrepancies; faulty replay exits 1 and correct replay exits 0. Tests cover A,A deduplication, repeated correct replay, same-ID refunds for two merchants, duplicate detection, and missing/wrong values.
 
 Tirion built the ledger, observer, replay, receiver, HTTP comparison, crash harness, trace reducer, three Omega agents, workflow and repair worker. Codex assisted with research, demo capture, integration, workflow corrections, CLI wiring, independent verification, tests, coverage and documentation.
+
+## Morning Receipt
+
+Run `npm ci` with Node 24 and then `npm run dashboard`. Open [the local dashboard](http://127.0.0.1:4173). Choose a run, play the refund replay and open **Morning Receipt** to copy a summary or print a PDF. The synthetic ledger uses USD and the timeline uses IST. Gate results reflect the recorded run.
+
+The server only reads evidence. It cannot start a campaign or merge a PR. When there are no local shifts it shows labeled examples from recorded synthetic shifts. For a separate campaign checkout, set `RECEIPT_EXTRA_ROOT` to its absolute path before starting the dashboard. Refresh to read new results. Rehearsals are separate from overnight evidence.
+
+Tirion implemented the evidence reader, receipt, replay and dashboard tests. Codex integrated the local server, designed the dashboard shell and pixel landscape, refined the receipt and verified the UI. Run `npm run check:web` and `npm test` to check the project.
