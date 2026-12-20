@@ -40,7 +40,7 @@ const pending=()=>publicBuild&&!runs.some(r=>r.kind==='overnight');
 const pick=(r:Run)=>{active=r;go(0)};
 function go(i:number){page=i;render();window.scrollTo(0,0)}
 function mark(){
-  const logo=document.createElement('img');logo.src='/mark.svg';logo.alt='';logo.width=34;logo.height=34;
+  const logo=document.createElement('img');logo.src='./mark.svg';logo.alt='';logo.width=34;logo.height=34;
   return btn('brand',()=>go(0),logo,'Second Receipt');
 }
 function header(){
