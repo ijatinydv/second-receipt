@@ -1,0 +1,45 @@
+import { createReadStream, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createInterface } from 'node:readline';
+import { traceFor } from './campaign.js';
+import { HOUR, LIMIT } from './window.js';
+
+const [, , mode, id] = process.argv;
+if (!id || !/^[a-z0-9-]{1,48}$/.test(id) || !['rehearse','overnight'].includes(mode ?? '')) {
+  throw new Error('Usage: node dist/src/audit.js rehearse|overnight run-id');
+}
+const dir = join('runs',mode!,id);
+const summary = JSON.parse(readFileSync(join(dir,'summary.json'),'utf8'));
+let previous = Date.parse(summary.startedAt);
+let longestGap = 0;
+let count = 0;
+let requests = 0;
+let mismatches = 0;
+let reviews = 0;
+let failures = 0;
+let expectedIndex: number | undefined;
+let finished = false;
+for await (const line of createInterface({input:createReadStream(join(dir,'events.jsonl')),crlfDelay:Infinity})) {
+  const event = JSON.parse(line);
+  const timestamp = Date.parse(event.at);
+  if (!Number.isFinite(timestamp) || timestamp < previous || finished) throw new Error('Invalid event order');
+  longestGap = Math.max(longestGap,timestamp-previous);
+  previous = timestamp;
+  if (event.status === 'failed') failures++;
+  if (event.step === 'review' && event.status === 'completed') reviews++;
+  if (event.step === 'case') {
+    if (event.trace !== traceFor(event.index) || (expectedIndex !== undefined && event.index !== expectedIndex)
+        || count >= LIMIT || event.requests !== 32 || event.controlOk !== true) throw new Error('Inconsistent case');
+    expectedIndex = (event.index+1)%LIMIT;
+    count++;
+    requests += event.requests;
+    mismatches += event.missing + event.extra;
+  }
+  finished = event.step === 'run' && event.status === 'finished';
+}
+if (!finished || !count || count !== summary.attempts || requests !== summary.totalRequests ||
+    summary.mode !== mode || summary.id !== id || mismatches !== summary.mismatches) throw new Error('Incomplete or inconsistent run');
+const hours = (previous-Date.parse(summary.startedAt))/HOUR;
+console.log({id,mode,count,requests,mismatches,reviews,failures,longestGapMs:longestGap,hours,
+  sixHourSpan:mode === 'overnight' && hours >= 6 && summary.elapsedMs >= 6*HOUR});
+if (failures || !reviews || (mode === 'rehearse' ? count !== 6 : hours < 6)) process.exitCode = 1;

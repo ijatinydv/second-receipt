@@ -1,6 +1,8 @@
 node_modules/
 runs/investigation-*.jsonl
 runs/shifts/
+runs/rehearse/
+runs/overnight/
 .omega/
 .env
 .env.*

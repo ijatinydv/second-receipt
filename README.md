@@ -32,6 +32,21 @@ The draft adds only `src/proposal.ts`. The synthetic candidate reads that module
 
 Run `npm test` for offline verification, including a real child-process termination and restart using test callbacks. This test does not call a model or publish anything.
 
+## Rehearse an unattended shift
+
+In PowerShell on Windows, use a fresh ID each time. Keep the laptop plugged in with its lid open. Run from a clean, dedicated checkout after `npm ci`. The launcher temporarily requests that Windows stay awake. It does not override a closed lid, manual sleep, restart or power loss.
+
+```powershell
+pwsh -NoProfile -File scripts/shift.ps1 -Mode rehearse -RunId trial-01
+node dist/src/audit.js rehearse trial-01
+```
+
+Rehearsal uses one live model cycle and six campaign cases. The separate eight-hour mode requires both `-Mode overnight` and `-ConfirmEightHours`. Nothing schedules itself. Run the audit after completion using the same mode and ID. Review the longest gap and any failures manually. The audit checks trace consistency and duration, and cannot establish whether a person intervened.
+
+Omega runs sustained local batches of distinct delivery histories. Four refunds include two merchants sharing a refund ID. Each case sends 16 deliveries to each receiver. Request totals cover the paired campaign only. Mismatches count missing and extra ledger rows on the deliberately faulty fixture. A failed correct control stops the run. Each hour the Investigator, Reproducer and Reviewer use Tirion for a focused investigation alongside the local batches. A model outage is logged and the local batches continue. This command never publishes a PR.
+
+Logs and summaries go under `runs/<mode>/<id>/`. Keep rehearsals separate from submission evidence. After an interruption preserve the partial run and start a fresh ID for a continuous interval. Inspect the selected evidence before publishing it.
+
 ## Run the first Omega agent
 
 With Tirion installed and signed in, run `npm run investigator`. Omega runs an Investigator using the Tirion CLI as its model provider. A synthetic risk summary goes to the configured model and uses its quota. Only a validated seed and reason are accepted. The harness runs the local HTTP experiment and appends timestamped results to a new `runs/investigation-*.jsonl`. Inspect logs before sharing. This single investigation does not count as the six-hour run.
