@@ -4,6 +4,10 @@
 
 A late webhook retry can look successful even when it books a refund twice. Second Receipt checks committed SQLite rows against an independent expectation. Omega coordinates the Investigator, Reproducer and Reviewer. Tirion builds the project and drafts the repair. A human decides whether to merge.
 
+[Open the public Morning Receipt](https://ijatinydv.github.io/second-receipt/) · The initial example is a recorded short shift. Close the receipt to play the refund replay. The page uses a static snapshot and has no access to local agent sessions.
+
+GitHub requires an up-to-date pull request and the SonarCloud Code Analysis check on main, including for admins. Human review is recommended. The project does not automatically merge repairs.
+
 ### Try it in three minutes
 
 1. Install Node 24 and run `npm ci` then `npm run compare`. Both receivers return success. Compare the committed totals.
