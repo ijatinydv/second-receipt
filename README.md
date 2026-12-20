@@ -82,8 +82,8 @@ Tirion implemented the evidence reader, receipt, replay and dashboard tests. Cod
 
 The campaign compares a faulty receiver against a corrected control. The independent repair shift creates the draft. A campaign never publishes a PR.
 
-After building with `npm run build`, preview a completed rehearsal with `node scripts/export-evidence.mjs . trial-01 --preview-rehearsal`. This only prints a labeled preview.
+After building with `npm run build`, preview a completed rehearsal with `node scripts/export-evidence.mjs . trial-01 --preview-rehearsal`. This validates the log and prints a confirmation without writing files.
 
-For a finished overnight run, use `node scripts/export-evidence.mjs ../tonight RUN_ID` from the dashboard checkout. Replace the path and ID with the actual campaign location and ID. The exporter checks the event format, recorded times, totals, audit and completed reviews. It writes the original log, summary and Morning Receipt once under `runs/public/RUN_ID/`. The dashboard reads published runs on a clean checkout.
+For a finished overnight run, use `node scripts/export-evidence.mjs ../tonight RUN_ID` from the dashboard checkout. Replace RUN_ID with the actual campaign ID. The only supported source locations are the project itself (`.`) and its sibling (`../tonight`). The exporter checks the event format, recorded times, totals, audit and completed reviews. It writes the original log, summary and Morning Receipt once under `runs/public/RUN_ID/`. The dashboard reads published runs on a clean checkout.
 
 Inspect the full log, reviewer holds and gaps before sharing. A six-hour timestamp span alone cannot prove autonomy. If export fails, retain the originals and investigate the failure. Never substitute a rehearsal. The exporter cannot publish to GitHub.
