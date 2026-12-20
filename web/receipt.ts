@@ -166,6 +166,7 @@ export function openReceipt(run: Run): void {
     }
     stats.append(grid);
     text(stats,'p','sr-detail','Discrepancies count extra or missing rows in the faulty ledger. Run failures count control and agent errors.');
+    if (run.djangoSamples) text(stats,'p','sr-detail',`django-payments · ${run.djangoSamples} verified samples using DummyProvider. Each sample applied four $25 refunds across two merchants after Second Receipt filtered 12 repeats. All three balances reached $0.`);
     paper.append(stats);
   }
 

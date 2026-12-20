@@ -1,0 +1,12 @@
+asgiref==3.14.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+Django==5.2.20
+django-payments==4.1.0
+django-phonenumber-field==9.1.0
+idna==3.22
+phonenumberslite==9.0.45
+requests==2.34.2
+sqlparse==0.6.1
+tzdata==2026.6
+urllib3==2.8.1

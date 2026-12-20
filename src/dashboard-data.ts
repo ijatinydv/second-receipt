@@ -23,6 +23,7 @@ export interface Run {
   sha?: string;
   decision?: string;
   cases?: number;
+  djangoSamples?: number;
   requests?: number;
   mismatches?: number;
   failures?: number;
@@ -115,6 +116,7 @@ export async function loadDashboard(root: string): Promise<{ runs: Run[] }> {
         const start = str(summary?.startedAt) ?? times[0] ?? '';
         const end = str(summary?.endedAt) ?? times.at(-1) ?? '';
         const run: Run = { id, kind, start, end, events, complete: events.some(e => e.step === 'run' && e.status === 'finished') || (kind === 'rehearse' && !events.length && Boolean(summary?.endedAt)) };
+        const samples = num(summary?.djangoSamples); if (samples !== undefined) run.djangoSamples = samples;
         const attempts = num(summary?.attempts); if (attempts !== undefined) run.cases = attempts;
         const totalRequests = num(summary?.totalRequests); if (totalRequests !== undefined) run.requests = totalRequests;
         const mismatches = num(summary?.mismatches); if (mismatches !== undefined) run.mismatches = mismatches;

@@ -1,6 +1,7 @@
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
+import { djangoControl } from './django-control.js';
 import { runBatch } from './batch.js';
 import { createTirionProvider, planInvestigation } from './agent.js';
 import { reproduce, review } from './crew.js';
@@ -29,7 +30,7 @@ const events = join(dir, 'events.jsonl');
 const summaryPath = join(dir, 'summary.json');
 const startedAt = new Date().toISOString();
 const start = performance.now();
-const summary = { id, mode, startedAt, endedAt: '', elapsedMs: 0, controlFailures: 0, attempts: 0, agentFailures: 0, totalRequests: 0, mismatches: 0, peakSeverity: 0 };
+const summary = { id, mode, startedAt, endedAt: '', elapsedMs: 0, controlFailures: 0, attempts: 0, agentFailures: 0, totalRequests: 0, mismatches: 0, peakSeverity: 0, djangoSamples: 0 };
 function redact(value: string): string {
   return value.replace(/\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z\b/g, '[timestamp]')
     .replace(/\b(?:sk-[A-Za-z0-9_-]{12,}|Bearer\s+\S+)\b/gi, '[redacted]');
@@ -44,7 +45,7 @@ function save(): void {
 }
 const provider = createTirionProvider();
 const revision = process.env.RECEIPT_COMMIT ?? '';
-log({step:'run',status:'started',mode,id,framework:'Omega',provider:'Tirion',revision:/^[a-f0-9]{40}$/.test(revision)?revision:'unknown'});
+log({step:'run',status:'started',mode,id,framework:'Omega',provider:'Tirion',djangoEvery:16,revision:/^[a-f0-9]{40}$/.test(revision)?revision:'unknown'});
 console.log('Starting',mode,id,'in',dir);
 let firstSeed: number | undefined;
 let index = 0;
@@ -66,7 +67,7 @@ try {
       log({ step: 'plan', status: 'completed', cycle: cycleLabel, seed: plan.seed });
       log({step:'reproduce',status:'started',cycle:cycleLabel});
       const evidence = await reproduce(provider, plan);
-      const measured = { ...evidence.report, aggregate: prior };
+      const measured = { ...evidence.report, aggregate: prior, priorDjangoSamples: summary.djangoSamples };
       log({ step: 'reproduce', status: 'completed', reproductions:evidence.report.reproductions, minimal:evidence.report.minimal.join(','), cycle: cycleLabel, seed: plan.seed });
       const checksPassed = !evidence.report.faulty.ok && evidence.report.correct.ok;
       log({step:'review',status:'started',cycle:cycleLabel});
@@ -84,7 +85,7 @@ try {
       const deadline = Date.now() + remaining();
       let received = 0;
       try {
-        await runBatch(dir, slice.start, slice.count, deadline, result => {
+        await runBatch(dir, slice.start, slice.count, deadline, async result => {
           received++;
           index++;
           summary.attempts++;
@@ -100,6 +101,17 @@ try {
             prior.controlFailures++;
             log({ step: 'case', status: 'failed', index: result.index, trace: result.trace, extra: result.extra, missing: result.missing, controlOk: result.controlOk, indexOffset: index, requests: result.requests });
             throw new Error('control failure');
+          }
+          if ((index - 1) % 16 === 0) {
+            try {
+              const proof = await djangoControl(result.trace);
+              log({step:'django', status:'completed', index:result.index, trace:result.trace, ...proof});
+              summary.djangoSamples++;
+            } catch {
+              summary.controlFailures++;
+              log({step:'django',status:'failed',index:result.index,trace:result.trace});
+              throw new Error('Payment control failed');
+            }
           }
           log({ step: 'case', status: 'completed', index: result.index, trace: result.trace, extra: result.extra, missing: result.missing, controlOk: result.controlOk, indexOffset: index, requests: result.requests });
         });

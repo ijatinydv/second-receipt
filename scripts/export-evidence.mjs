@@ -18,12 +18,12 @@ function reconstructRunId(value) {
   }
   return safeId;
 }
-const EVENT_KEYS = new Set(['at', 'step', 'status', 'mode', 'id', 'framework', 'provider', 'revision', 'cycle', 'seed', 'reproductions', 'minimal', 'decision', 'index', 'trace', 'extra', 'missing', 'controlOk', 'indexOffset', 'requests', 'cases', 'received', 'consecutiveFailures', 'error']);
-const SUMMARY_KEYS = new Set(['id', 'mode', 'startedAt', 'endedAt', 'elapsedMs', 'controlFailures', 'attempts', 'agentFailures', 'totalRequests', 'mismatches', 'peakSeverity']);
+const EVENT_KEYS = new Set(['at', 'step', 'status', 'mode', 'id', 'framework', 'provider', 'revision', 'cycle', 'seed', 'reproductions', 'minimal', 'decision', 'index', 'trace', 'extra', 'missing', 'controlOk', 'indexOffset', 'requests', 'cases', 'received', 'consecutiveFailures', 'error', 'djangoEvery', 'refunds', 'skipped', 'refundedCents', 'remainingCents']);
+const SUMMARY_KEYS = new Set(['id', 'mode', 'startedAt', 'endedAt', 'elapsedMs', 'controlFailures', 'attempts', 'agentFailures', 'totalRequests', 'mismatches', 'peakSeverity', 'djangoSamples']);
 const timestamp = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const patterns = new Map(Object.entries({
   id: ID, mode: /^(overnight|rehearse)$/, framework: /^Omega$/, provider: /^Tirion$/,
-  step: /^(run|plan|reproduce|review|case|model|batch)$/, status: /^(started|completed|finished|failed)$/,
+  step: /^(run|plan|reproduce|review|case|model|batch|django)$/, status: /^(started|completed|finished|failed)$/,
   revision: /^[a-f0-9]{40}$/, decision: /^(approve|hold)$/, trace: /^[ABCD]{16}$/,
   minimal: /^refund-[AB](,refund-[AB]){1,15}$/, at: timestamp, startedAt: timestamp, endedAt: timestamp
 }));
@@ -54,6 +54,8 @@ ${summary.startedAt} to ${summary.endedAt}
 
 The faulty receiver had **${summary.mismatches} extra or missing ledger rows** across ${cases.length} cases and ${summary.totalRequests} HTTP requests to both receivers. No money moved.
 
+${summary.djangoSamples ? `**django-payments · DummyProvider** checked ${summary.djangoSamples} sampled histories. Each started with three payments ($50, $25, $25). Second Receipt filtered 12 repeat deliveries and the app applied four $25 refunds per sample. All three stored balances reached $0.` : ''}
+
 - Completed reviews: ${reviews.length}. Human holds: ${holds}.
 - Control failures: ${controls}. Failed events: ${failed}.
 - Worst trace: ${worst ? `${worst.trace} (missing ${worst.missing}, extra ${worst.extra})` : 'none'}.
@@ -79,7 +81,7 @@ export function exportEvidence(checkoutRoot, runId, preview = false) {
   const summaryText = readFileSync(join(input, 'summary.json'), 'utf8');
   const summary = JSON.parse(summaryText);
   safeObject(summary, SUMMARY_KEYS);
-  if (summary.id !== safeRunId || summary.mode !== mode || Object.keys(summary).length !== SUMMARY_KEYS.size ||
+  if (summary.id !== safeRunId || summary.mode !== mode || Object.keys(summary).length !== SUMMARY_KEYS.size - (summary.djangoSamples === undefined ? 1 : 0) ||
       summary.agentFailures || summary.controlFailures || !(Date.parse(summary.endedAt) - Date.parse(summary.startedAt) >= (preview ? 0 : 21600000))) throw new Error('Incomplete or failed campaign');
   const events = eventText.trimEnd().split(/\r?\n/).map(line => JSON.parse(line));
   if (!events.length) throw new Error('No events');

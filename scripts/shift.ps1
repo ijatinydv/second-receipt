@@ -111,6 +111,8 @@ try {
             exit $LASTEXITCODE
         }
 
+        & node.exe (Join-Path $repoRoot 'scripts/check-django.mjs')
+        if ($LASTEXITCODE -ne 0) { throw 'Django payment preflight failed. Check requirements.txt and the payments-env sibling folder.' }
         $launchArgs = @($Mode, $RunId)
         if ($Mode -eq 'overnight') { $launchArgs += '--confirm-eight-hours' }
         & node.exe (Join-Path $repoRoot 'dist\src\overnight.js') @launchArgs

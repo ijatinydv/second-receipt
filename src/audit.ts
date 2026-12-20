@@ -27,6 +27,9 @@ let reviews = 0;
 let failures = 0;
 let expectedIndex: number | undefined;
 let finished = false;
+let djangoSamples = 0;
+let pendingIndex: number | undefined;
+let usesDjango = false;
 for await (const line of createInterface({input:createReadStream(join(dir,'events.jsonl')),crlfDelay:Infinity})) {
   const event = JSON.parse(line);
   const timestamp = Date.parse(event.at);
@@ -35,7 +38,17 @@ for await (const line of createInterface({input:createReadStream(join(dir,'event
   previous = timestamp;
   if (event.status === 'failed') failures++;
   if (event.step === 'review' && event.status === 'completed') reviews++;
+  if (event.step === 'run' && event.status === 'started') usesDjango = event.djangoEvery === 16;
+  if (event.step === 'django') {
+    if (!usesDjango || count % 16 !== 0 || pendingIndex !== undefined || event.status !== 'completed' ||
+        event.trace !== traceFor(event.index) || event.refunds !== 4 || event.skipped !== 12 ||
+        event.refundedCents !== 10000 || event.remainingCents !== 0) throw new Error('Invalid Django reconciliation');
+    pendingIndex = event.index;
+    djangoSamples++;
+  }
   if (event.step === 'case') {
+    if (usesDjango && count % 16 === 0 && pendingIndex !== event.index) throw new Error('Missing Django reconciliation');
+    pendingIndex = undefined;
     if (event.trace !== traceFor(event.index) || (expectedIndex !== undefined && event.index !== expectedIndex)
         || count >= LIMIT || event.requests !== 32 || event.controlOk !== true) throw new Error('Inconsistent case');
     expectedIndex = (event.index+1)%LIMIT;
@@ -45,9 +58,10 @@ for await (const line of createInterface({input:createReadStream(join(dir,'event
   }
   finished = event.step === 'run' && event.status === 'finished';
 }
+if (pendingIndex !== undefined || (usesDjango ? summary.djangoSamples !== djangoSamples : summary.djangoSamples !== undefined)) throw new Error('Inconsistent Django totals');
 if (!finished || !count || count !== summary.attempts || requests !== summary.totalRequests ||
     summary.mode !== mode || summary.id !== id || mismatches !== summary.mismatches) throw new Error('Incomplete or inconsistent run');
 const hours = (previous-Date.parse(summary.startedAt))/HOUR;
-console.log(JSON.stringify({id,mode,count,requests,mismatches,reviews,failures,longestGapMs:longestGap,hours,
+console.log(JSON.stringify({id,mode,count,requests,mismatches,reviews,failures,djangoSamples,longestGapMs:longestGap,hours,
   sixHourSpan:mode === 'overnight' && hours >= 6 && summary.elapsedMs >= 6*HOUR}));
 if (failures || !reviews || (mode === 'rehearse' ? count !== 6 : hours < 6 || !(summary.elapsedMs >= 6*HOUR))) process.exitCode = 1;

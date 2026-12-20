@@ -7,7 +7,7 @@ export async function runBatch(
   start: number,
   count: number,
   deadline: number,
-  onResult: (r: Awaited<ReturnType<typeof runCase>>) => void,
+  onResult: (r: Awaited<ReturnType<typeof runCase>>) => void | Promise<void>,
 ): Promise<void> {
   const registry = new ToolRegistry();
   registry.register(tool({
@@ -17,7 +17,7 @@ export async function runBatch(
     async execute() {
       for (let offset = 0; offset < count && Date.now() < deadline; offset += 1) {
         const result = await runCase(start + offset);
-        onResult(result);
+        await onResult(result);
         if (!result.controlOk) break;
       }
       return { done: true };

@@ -42,6 +42,33 @@ The draft adds only `src/proposal.ts`. The synthetic candidate reads that module
 
 Run `npm test` for offline verification, including a real child-process termination and restart using test callbacks. This test does not call a model or publish anything.
 
+## Independent payment control
+
+The campaign uses [django-payments 4.1.0](https://pypi.org/project/django-payments/4.1.0/) with its [DummyProvider](https://django-payments.readthedocs.io/en/latest/backends.html). This is an open-source Django app running locally with synthetic USD payments. No live gateway, customer data or payment keys are involved.
+
+From the repository root on Windows, after `npm ci`, set up the sibling environment once with Python 3.13.
+
+```powershell
+python -m venv ../payments-env
+../payments-env/Scripts/python.exe -m pip install -r requirements.txt
+npm run check:django
+```
+
+On Unix, use `../payments-env/bin/python` for the install. The smoke test exercises four trace orders. The shift launcher runs it before either mode. The standard dashboard and offline unit suite do not require Python.
+
+Omega samples the first case in each group of 16, including the initial partial group in a rehearsal. The adapter uses that case's delivery order and starts fresh Django payment rows in memory.
+
+| Symbol | Merchant | Order | Refund | USD |
+| --- | --- | --- | --- | --- |
+| A | A | 1 | A | 25 |
+| B | A | 1 | B | 25 |
+| C | B | 2 | A | 25 |
+| D | A | 2 | D | 25 |
+
+Second Receipt filters repeated merchant and refund ID pairs. It calls the payment app's refund API once per distinct pair, reloads the database row after each call and checks the balance and final status. Three initial balances of $50, $25 and $25 should reach zero. This checks compatibility with Django's refund lifecycle. It makes no claim about Django deduplicating webhooks or exhibiting the deliberately faulty receiver's behavior.
+
+A failed payment control stops the campaign. The audit pairs each successful sample with the exact local case index and trace. The Morning Receipt reports Django samples separately from HTTP traffic.
+
 ## Rehearse an unattended shift
 
 In PowerShell on Windows, use a fresh ID each time. Keep the laptop plugged in with its lid open. Run from a clean, dedicated checkout after `npm ci`. The launcher temporarily requests that Windows stay awake. It does not override a closed lid, manual sleep, restart or power loss.
