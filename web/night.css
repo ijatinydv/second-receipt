@@ -28,4 +28,13 @@
 @media(max-width:600px){
 .night{font-size:13px}.nt-grid,.nt-bars{display:grid;grid-template-columns:repeat(2,1fr)}.nt-bars{grid-template-columns:repeat(4,1fr)}
 .nt-story{padding:12px}.nt-row{grid-template-columns:1fr repeat(4,22px) 1fr;gap:3px;font-size:11px}.nt-row strong{font-size:13px}.nt-top{font-size:9px}.nt-story h2{font-size:18px}}
-@media print{.night{print-color-adjust:exact;font-size:13px}.nt-top{margin-bottom:9px}.nt-links{font-size:12px}}
+@media print {
+  .sr-paper.night {print-color-adjust:exact;font-size:15px;line-height:1.55;padding:10mm}
+  .night .nt-top {margin-bottom:20px}
+  .night .nt-time,.night .nt-note {font-size:13px;margin:12px 0 18px}
+  .night .nt-story {padding:20px}
+  .night .nt-grid {padding:22px 0}
+  .night .nt-timeline,.night .nt-action {padding-top:20px}
+  .night .nt-body {margin:20px 0}
+  .night .nt-links {font-size:13px;padding-bottom:18px}
+}
