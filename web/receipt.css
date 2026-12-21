@@ -70,6 +70,11 @@
 }
 @media print {
   @page { size: A4 portrait; margin: 8mm; }
+  html:has(.sr-dialog[open]), body:has(.sr-dialog[open]) {
+    background: white !important;
+    color-scheme: light;
+    min-height: 0;
+  }
   body:has(.sr-dialog[open]) > *:not(.sr-dialog) { display: none !important; }
   .sr-dialog { position: static; display: block; width: auto; max-width: none; max-height: none; margin: 0; overflow: visible; }
   .sr-dialog::backdrop,.sr-toolbar { display: none !important; }
