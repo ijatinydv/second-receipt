@@ -1,0 +1,14 @@
+{
+  "id": "night-20261220",
+  "mode": "overnight",
+  "startedAt": "2026-12-20T15:11:40.223Z",
+  "endedAt": "2026-12-20T23:11:40.636Z",
+  "elapsedMs": 28800412.247399997,
+  "controlFailures": 0,
+  "attempts": 56382,
+  "agentFailures": 0,
+  "totalRequests": 1804224,
+  "mismatches": 398332,
+  "peakSeverity": 13,
+  "djangoSamples": 3524
+}

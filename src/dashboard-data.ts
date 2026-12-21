@@ -2,7 +2,10 @@ import { lstat, open, readdir, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { validateRepair } from './repair.js';
 
+import { summarizeHandoff, type HandoffSummary } from './handoff.js';
+
 export interface Run {
+  handoff?: HandoffSummary;
   id: string;
   kind: 'shift' | 'rehearse' | 'overnight';
   start: string;
@@ -123,6 +126,14 @@ export async function loadDashboard(root: string): Promise<{ runs: Run[] }> {
         const elapsedMs = num(summary?.elapsedMs); if (elapsedMs !== undefined) run.elapsedMs = elapsedMs;
         const failureCount = num(summary?.failures) ?? ((num(summary?.controlFailures) ?? 0) + (num(summary?.agentFailures) ?? 0));
         if (summary) run.failures = failureCount;
+        if (folder === 'public' && run.complete && run.cases !== undefined) {
+          const path = join(dir,'events.jsonl');
+          const info = await lstat(path);
+          if (!info.isFile() || info.size > 64 * 1024 * 1024) throw new Error('Unexpected public log');
+          const details = summarizeHandoff(await readFile(path,'utf8'));
+          if (details.hours.reduce((a,b)=>a+b,0) !== run.cases || details.extra + details.missing !== run.mismatches) throw new Error('Public totals disagree');
+          run.handoff = details;
+        }
         runs.push(run); continue;
       }
       const reproducer = await readJson(join(dir, 'reproducer.json'));

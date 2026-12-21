@@ -5,8 +5,8 @@ import { traceFor } from './campaign.js';
 import { HOUR, LIMIT } from './window.js';
 
 const [, , requestedMode, id] = process.argv;
-if (!id || !/^[a-z0-9-]{1,48}$/.test(id) || (requestedMode !== 'rehearse' && requestedMode !== 'overnight')) {
-  throw new Error('Usage: node dist/src/audit.js rehearse|overnight run-id');
+if (!id || !/^[a-z0-9-]{1,48}$/.test(id) || (requestedMode !== 'rehearse' && requestedMode !== 'overnight' && requestedMode !== 'public')) {
+  throw new Error('Usage: node dist/src/audit.js rehearse|overnight|public run-id');
 }
 const mode = requestedMode === 'rehearse' ? 'rehearse' : 'overnight';
 const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789-';
@@ -16,7 +16,7 @@ for (const character of id) {
   if (index < 0) throw new Error('Invalid run id');
   safeId += alphabet.charAt(index);
 }
-const dir = join('runs',mode,safeId);
+const dir = join('runs',requestedMode === 'public' ? 'public' : mode,safeId);
 const summary = JSON.parse(readFileSync(join(dir,'summary.json'),'utf8'));
 let previous = Date.parse(summary.startedAt);
 let longestGap = 0;

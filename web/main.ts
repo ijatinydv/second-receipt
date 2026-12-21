@@ -66,7 +66,9 @@ function hero(r:Run){
   let message='Review the latest recorded activity for this run.';
   if(r.kind!=='shift' && r.complete)message=(r.cases??0).toLocaleString()+' cases tested. '+(r.failures? r.failures+' failures need review.':(r.mismatches??'—')+' extra or missing ledger rows.');
   if(r.kind==='shift'&&r.complete)message=!ok(r)?'The repair is on hold. Review the gate and checks.':r.pr?'One duplicate refund caught. One fix ready for review.':'Duplicate refund reproduced. Review the proposed fix.';
+  if(r.handoff)message=r.handoff.balanced+' cases balanced despite missing refunds.';
   const actions=el('div','actions',btn('primary',()=>openReceipt(r,pending()),icon(ReceiptText,18),'Morning Receipt'));
+  if(r.handoff)actions.append(link(repo+'/tree/main/runs/public/'+r.id,'secondary','View evidence',icon(ArrowUpRight,16)));
   if(r.pr)actions.append(link(repo+'/pull/'+r.pr,'secondary','Review PR #'+r.pr,icon(ArrowUpRight,16)));
   return el('section','hero',canvas,el('div','hero-content',line,el('h1','','Good morning, Jatin.'),el('p','',message),actions));
 }
