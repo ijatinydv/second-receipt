@@ -4,7 +4,9 @@
 
 A late webhook retry can look successful even when it books a refund twice. Second Receipt checks committed SQLite rows against an independent expectation. Omega coordinates the Investigator, Reproducer and Reviewer. Tirion builds the project and drafts the repair. A human decides whether to merge.
 
-[Open the public Morning Receipt](https://ijatinydv.github.io/second-receipt/) · The initial example is a recorded short shift. Close the receipt to play the refund replay. The page uses a static snapshot and has no access to local agent sessions.
+[Open the public Morning Receipt](https://ijatinydv.github.io/second-receipt/) · The eight-hour run completed on December 21. In **18 cases** the total was right even though a refund went missing and a duplicate took its place. See the [case reconstruction](runs/public/night-20261220/Morning-Receipt.md), [timestamped run log](runs/public/night-20261220/events.jsonl), [raw JSONL](https://raw.githubusercontent.com/ijatinydv/second-receipt/main/runs/public/night-20261220/events.jsonl) and [audit](runs/public/night-20261220/audit.json).
+
+The three Omega agents completed eight reviews. The campaign tested 56,382 synthetic histories with 1,804,224 HTTP requests and 3,524 django-payments samples. Recheck the evidence after `npm ci` and `npm run build` with `node dist/src/audit.js public night-20261220`.
 
 GitHub requires an up-to-date pull request and the SonarCloud Code Analysis check on main, including for admins. Human review is recommended. The project does not automatically merge repairs.
 

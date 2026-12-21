@@ -1,3 +1,4 @@
+import { nightReceipt } from './night.js';
 import type { Run } from '../src/dashboard-data.js';
 import './receipt.css';
 
@@ -184,6 +185,7 @@ export function openReceipt(run: Run, pending = false): void {
     decision.append(link);
   }
   paper.append(decision);
+  const copied = run.id === 'night-20261220' && run.handoff && run.complete ? nightReceipt(paper,run) : summary;
   const footer = document.createElement('footer');
   footer.className = 'sr-footer';
   text(footer, 'p', 'sr-footer-note', 'Keep this receipt. Skip the duplicate.');
@@ -195,7 +197,7 @@ export function openReceipt(run: Run, pending = false): void {
   text(footer, 'p', 'sr-receipt-id', `SR · ${run.id}`);
   paper.append(footer);
   action('Copy summary', 'copy', () => {
-    void navigator.clipboard?.writeText(summary).then(() => {
+    void navigator.clipboard?.writeText(copied).then(() => {
       const label = toolbar.querySelector('.sr-action:nth-child(2) span');
       if (label) label.textContent = 'Copied';
     });

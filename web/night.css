@@ -1,0 +1,31 @@
+.night{font-size:14px;line-height:1.45;color:#28222b}
+.nt-top,.nt-links,.nt-grid,.nt-bars,.nt-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nt-top,.nt-label,.nt-grid small{font:600 10px/1.4 var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase}
+.nt-top{color:#635664;margin-bottom:14px}
+.nt-pass,.nt-good{color:#12604e;background:#dbf3e7}
+.nt-pass{padding:4px 8px;border:1px solid;border-radius:4px;transform:rotate(-2deg);text-align:center}
+.nt-time,.nt-note{font-size:12px;color:#685e65;margin:7px 0 13px}
+.nt-story{padding:14px 18px;background:#ede7f7;border-left:4px solid #8053b3}
+.nt-story h2{font-size:20px;line-height:1.16;letter-spacing:-.03em;margin:0}
+.nt-story p,.nt-action p{margin:5px 0 8px}
+.nt-row{font:500 13px var(--mono,monospace);margin-top:5px;display:grid;grid-template-columns:1fr repeat(4,36px) 1fr}
+.nt-row strong{text-align:right;font-size:16px}
+.nt-row b{padding:3px;text-align:center;border-radius:4px;border:1px solid #d4c6e7;background-color:#ffffff80}
+.nt-row b.nt-bad{background:#fbdad9;color:#93282b;border-color:#da9699}
+.nt-row b.nt-good{background:#d5eee2;border-color:#8fc4aa}
+.nt-grid{padding:14px 0;border-bottom:1px dashed #bdb1ab}
+.nt-grid strong{display:block;font:650 21px var(--mono,monospace);letter-spacing:-.06em}
+.nt-grid small,.nt-label{color:#624689}
+.nt-label{margin:0}
+.nt-timeline{padding-top:12px}
+.nt-bars{align-items:flex-end;margin-top:8px}
+.nt-bars>div{flex:1;text-align:center;font:500 10px var(--mono,monospace)}
+.nt-bars>div>div{background:#9771c8;margin-bottom:4px;border-radius:3px 3px 0 0}
+.nt-body{margin:12px 0}
+.nt-action{border-top:1px dashed #bdb1ab;padding-top:12px}
+.nt-links{justify-content:flex-start;gap:8px 20px;flex-wrap:wrap;font-weight:650;font-size:13px;padding-bottom:12px;border-bottom:1px dashed #bdb1ab}
+.nt-links a{color:#5f348b;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){
+.night{font-size:13px}.nt-grid,.nt-bars{display:grid;grid-template-columns:repeat(2,1fr)}.nt-bars{grid-template-columns:repeat(4,1fr)}
+.nt-story{padding:12px}.nt-row{grid-template-columns:1fr repeat(4,22px) 1fr;gap:3px;font-size:11px}.nt-row strong{font-size:13px}.nt-top{font-size:9px}.nt-story h2{font-size:18px}}
+@media print{.night{print-color-adjust:exact;font-size:13px}.nt-top{margin-bottom:9px}.nt-links{font-size:12px}}
